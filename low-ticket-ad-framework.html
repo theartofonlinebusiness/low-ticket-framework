@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Low-Ticket Offer Ad Management Framework</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #ffffff;
+    color: #1a1a1a;
+    line-height: 1.6;
+    padding: 0;
+  }
+
+  .wrap { max-width: 780px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+
+  /* PAGE HEADER */
+  .page-header { margin-bottom: 2rem; }
+  .page-title { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
+  .page-sub { font-size: 14px; color: #666; line-height: 1.5; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .tab {
+    cursor: pointer; padding: 8px 18px; border-radius: 99px;
+    font-size: 13px; font-weight: 500;
+    border: 1px solid #d0d0d0; background: transparent; color: #666;
+    transition: background .12s, color .12s, border-color .12s;
+  }
+  .tab:hover { border-color: #999; color: #333; }
+  .tab.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+
+  /* PANELS */
+  .panel { display: none; flex-direction: column; gap: 10px; }
+  .panel.active { display: flex; }
+
+  /* CONTEXT BAR */
+  .ctx {
+    background: #f5f5f5; border: 1px solid #e5e5e5;
+    border-radius: 10px; padding: 13px 15px;
+    font-size: 13px; color: #555; line-height: 1.6;
+  }
+  .ctx b { color: #1a1a1a; }
+
+  /* CARDS */
+  .card { background: #fff; border: 1px solid #e5e5e5; border-radius: 10px; overflow: hidden; }
+  .stop-card { background: #fff; border: 1px solid #f7c1c1; border-radius: 10px; overflow: hidden; }
+
+  .row {
+    padding: 12px 15px; border-bottom: 1px solid #f0f0f0;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .row:last-child { border-bottom: none; }
+
+  /* PILLS */
+  .pill {
+    font-size: 11px; font-weight: 600; padding: 3px 9px;
+    border-radius: 99px; white-space: nowrap; flex-shrink: 0; margin-top: 2px;
+  }
+  .p-if   { background: #fcebeb; color: #a32d2d; }
+  .p-then { background: #eaf3de; color: #3b6d11; }
+  .p-scale{ background: #e1f5ee; color: #0f6e56; }
+  .p-warn { background: #faeeda; color: #854f0b; }
+  .p-note { background: #eeedfe; color: #534ab7; }
+  .p-stop { background: #f7c1c1; color: #791f1f; }
+
+  .txt { font-size: 13px; color: #1a1a1a; line-height: 1.6; }
+  .txt b { font-weight: 600; }
+
+  /* SECTION LABELS */
+  .section-label {
+    font-size: 11px; font-weight: 600; color: #888;
+    text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px;
+  }
+
+  /* SPEND GRID */
+  .spend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .sc { background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; padding: 10px 13px; }
+  .sl { font-size: 11px; color: #888; margin-bottom: 3px; }
+  .sv { font-size: 16px; font-weight: 600; color: #1a1a1a; }
+
+  /* LEGEND */
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+  .litem { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #555; }
+
+  /* GLOSSARY */
+  .glossary {
+    background: #f9f9f9; border: 1px solid #e5e5e5;
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 1.25rem;
+  }
+  .glossary-title { font-size: 13px; font-weight: 600; color: #1a1a1a; margin-bottom: 8px; }
+  .glossary p { font-size: 12px; color: #555; line-height: 1.8; }
+  .glossary b { color: #1a1a1a; font-weight: 600; }
+
+  /* ORDER SECTION */
+  .order-wrap { padding: 14px 15px; display: flex; flex-direction: column; gap: 5px; }
+  .order-title { font-size: 13px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; }
+  .order-sub { font-size: 12px; color: #666; line-height: 1.5; margin-bottom: 8px; }
+  .divider { border: none; border-top: 1px solid #f0f0f0; margin: 8px 0; }
+  .phase-label {
+    font-size: 11px; font-weight: 600; color: #888;
+    text-transform: uppercase; letter-spacing: .05em; margin: 4px 0;
+  }
+  .o-item { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 4px; }
+  .o-num {
+    font-size: 11px; font-weight: 600; border-radius: 99px;
+    padding: 2px 9px; white-space: nowrap; flex-shrink: 0; margin-top: 2px;
+    border: 1px solid #e5e5e5; background: #f5f5f5; color: #666;
+  }
+  .o-ctrl  { background: #eaf3de; color: #3b6d11; border-color: #9fe1cb; }
+  .o-avoid { background: #fcebeb; color: #a32d2d; border-color: #f7c1c1; }
+  .o-txt { font-size: 12px; color: #555; line-height: 1.55; }
+  .o-txt b { color: #1a1a1a; font-weight: 600; }
+
+  .disc { font-size: 11px; color: #aaa; line-height: 1.6; font-style: italic; margin-top: 6px; }
+
+  /* DIVIDER BETWEEN SECTIONS */
+  .section-divider { border: none; border-top: 1px solid #ebebeb; margin: 2rem 0; }
+
+  /* CREDIT */
+  .credit { font-size: 11px; color: #bbb; text-align: center; margin-top: 2rem; }
+
+  @media (max-width: 480px) {
+    .spend-grid { grid-template-columns: 1fr 1fr; }
+    .tab { padding: 7px 13px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="page-header">
+    <h1 class="page-title">Low-Ticket Offer Ad Management Framework</h1>
+    <p class="page-sub">A day-by-day if/then decision guide for running Facebook and Instagram ads to a low-ticket offer ($17–$37). Based on managing over $3.5M in Meta ad spend for online course creators.</p>
+  </div>
+
+  <!-- TABS + PANELS -->
+  <div class="tabs">
+    <button class="tab active" onclick="sw(1)">Day 1</button>
+    <button class="tab" onclick="sw(2)">Day 2</button>
+    <button class="tab" onclick="sw(3)">Day 3</button>
+    <button class="tab" onclick="sw(4)">Day 4</button>
+    <button class="tab" onclick="sw(5)">Day 5+</button>
+  </div>
+
+  <!-- DAY 1 -->
+  <div id="p1" class="panel active">
+    <div class="ctx"><b>Ads just launched.</b> The algorithm is in its earliest learning stage. Your only job today is to stay out of the way.</div>
+    <div class="card">
+      <div class="row"><span class="pill p-if">If</span><span class="txt">Ads are live with no errors and impressions are coming in</span></div>
+      <div class="row"><span class="pill p-then">Then</span><span class="txt">Do nothing. Do not touch budget, copy, creative, or targeting.</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="pill p-if">If</span><span class="txt">An ad is rejected or has a policy error</span></div>
+      <div class="row"><span class="pill p-then">Then</span><span class="txt">Duplicate the ad, fix the issue, and republish. This is the only valid reason to touch anything on day 1.</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="pill p-note">Note</span><span class="txt">No sales on day 1 is completely normal. You do not have enough data to make any decisions yet.</span></div>
+    </div>
+  </div>
+
+  <!-- DAY 2 -->
+  <div id="p2" class="panel">
+    <div class="ctx"><b>One full day of spend.</b> Compare each ad's spend to your offer price. Turn off clear losers. Leave everything else alone.</div>
+    <div class="card">
+      <div class="row"><span class="pill p-if">If</span><span class="txt">Ad has spent <b>more than the offer price</b> with zero purchases</span></div>
+      <div class="row"><span class="pill p-then">Then</span><span class="txt">Turn it off. It had a fair runway and showed nothing.</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="pill p-if">If</span><span class="txt">Ad has spent <b>less than the offer price</b> with zero purchases</span></div>
+      <div class="row"><span class="pill p-then">Then</span><span class="txt">Leave it on. Not enough spend to judge yet. Revisit tomorrow.</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="pill p-if">If</span><span class="txt">Ad has purchases and <b>CPR is at or below the offer price</b></span></div>
+      <div class="row"><span class="pill p-then">Then</span><span class="txt">Leave it on untouched. This is working.</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="pill p-if">If</span><span class="txt">Ad has purchases but <b>CPR is above the offer price by $5–$10</b></span></div>
+      <div class="row"><span class="pill p-then">Then</span><span class="txt">Leave it on. Early data is noisy and some ads improve as the algorithm settles. Give it one more day. If CPR is significantly above the offer price, turn it off.</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="pill p-warn">ROAS check</span><span class="txt">Always look at ROAS alongside CPR. A $17 offer with a $25 CPR but 2.0 ROAS means buyers are taking the order bump or upsell — that ad is profitable. Make sure your pixel tracks order bumps and upsells as part of the same purchase event.</span></div>
+    </div>
+  </div>
+
+  <!-- DAY 3 -->
+  <div id="p3" class="panel">
+    <div class="ctx"><b>Sales should be appearing by now.</b> Apply the same CPR/ROAS rules as Day 2. For any profitable ad: increase budget 15%, keep it live as the control, and start building test variations in the order below. Only add as many ads as your daily budget supports at $10 per ad per day.</div>
+    <div class="card">
+      <div class="row"><span class="pill p-if">If</span><span class="txt">Ad has spent more than the offer price with zero purchases</span></div>
+      <div class="row"><span class="pill p-then">Then</span><span class="txt">Turn it off.</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="pill p-if">If</span><span class="txt">Ad has purchases and CPR is at or below the offer price, or ROAS is positive</span></div>
+      <div class="row"><span class="pill p-scale">Scale</span><span class="txt">Increase ad set budget 15%. This is your control ad. Keep it running untouched while you test variations below. A new ad only replaces it as control if it outperforms it over 2–3 days with positive ROAS.</span></div>
+    </div>
+    <div class="card">
+      <div class="order-wrap">
+        <p class="order-title">Creative testing order</p>
+        <p class="order-sub">Test one variable at a time. Go only as far down this list as your budget allows at $10/ad/day. A $30/day budget supports 3 ads. A $50/day budget supports 5.</p>
+        <hr class="divider">
+        <p class="phase-label">Phase 1 — Visuals (same Copy 1, same H1)</p>
+        <div class="o-item"><span class="o-num o-ctrl">Control</span><span class="o-txt"><b>Original winning ad.</b> Keep running. Do not touch.</span></div>
+        <div class="o-item"><span class="o-num">Visual B</span><span class="o-txt">Copy 1 + new graphic + H1. Only the image changes.</span></div>
+        <div class="o-item"><span class="o-num">Visual C</span><span class="o-txt">Copy 1 + another new graphic + H1. Add only if budget allows.</span></div>
+        <hr class="divider">
+        <p class="phase-label">Phase 2 — Ad copy (winning visual, same H1)</p>
+        <div class="o-item"><span class="o-num">Copy 2</span><span class="o-txt">Winning visual + new ad copy version + H1. Only the copy changes.</span></div>
+        <div class="o-item"><span class="o-num">Copy 3</span><span class="o-txt">Winning visual + another copy version + H1. Add if budget allows.</span></div>
+        <hr class="divider">
+        <p class="phase-label">Phase 3 — Advantage+ Creative (winning visual + winning copy + H1)</p>
+        <div class="o-item"><span class="o-num">A+ Touch-ups</span><span class="o-txt">Winning ad + <b>visual touch-ups on.</b> Safe starting point. Non-destructive — the underlying image stays the same.</span></div>
+        <div class="o-item"><span class="o-num">A+ Video</span><span class="o-txt">Winning ad + <b>video effects on,</b> one at a time. Wait for data before adding the next effect.</span></div>
+        <div class="o-item"><span class="o-num o-avoid">Avoid</span><span class="o-txt"><b>Text improvements and music.</b> Text improvements can reorder or rewrite your copy — if ROAS changes you won't know why. Music can add jarring, irrelevant audio. Leave both off.</span></div>
+        <hr class="divider">
+        <p class="phase-label">Phase 4 — Headlines (winning visual + winning copy + A+ setting)</p>
+        <div class="o-item"><span class="o-num">H2</span><span class="o-txt">Winning visual + winning copy + new headline. Only the headline changes.</span></div>
+        <div class="o-item"><span class="o-num">H3</span><span class="o-txt">Winning visual + winning copy + another new headline. Add if budget allows.</span></div>
+        <p class="disc">Many campaigns find a clear winner before Phase 3 or 4. Results depend on offer quality and messaging.</p>
+      </div>
+    </div>
+    <div class="stop-card">
+      <div class="row"><span class="pill p-stop">Stop point</span><span class="txt">If you have tested all your visuals and all your copy versions and <b>no ad is showing a positive ROAS or a CPR close to the offer price</b>, stop iterating. This is a messaging or targeting problem, not a testing problem. Go back and create new visuals and/or new copy before you continue. Spending more days optimizing ads that are clearly not working wastes budget and tells you nothing useful.</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="pill p-warn">ROAS check</span><span class="txt">Check CPR and ROAS together. A $17 offer with a $25 CPR but 2.0 ROAS is profitable — buyers are taking the bump and upsell. Your pixel must track the full combined purchase value.</span></div>
+    </div>
+  </div>
+
+  <!-- DAY 4 -->
+  <div id="p4" class="panel">
+    <div class="ctx"><b>Test variation data is coming in.</b> Identify winners. Cut losers. Slow your iteration pace to every 2 days so the algorithm can accumulate enough data to tell you what's actually working. Budget increases can still happen daily.</div>
+    <div class="card">
+      <div class="row"><span class="pill p-if">If</span><span class="txt">1–2 ads have CPR at or below the offer price, or positive ROAS</span></div>
+      <div class="row"><span class="pill p-scale">Scale</span><span class="txt">Increase ad set budget 15%. If only one ad is barely profitable and the others are dragging net ROAS down significantly, use judgment — the net picture may not support a budget increase yet.</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="pill p-if">If</span><span class="txt">A test variation outperforms the control over 2–3 days with positive ROAS</span></div>
+      <div class="row"><span class="pill p-then">Then</span><span class="txt">That variation becomes the new control. Keep it live untouched. Move to the next phase of the testing order from Day 3.</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="pill p-if">If</span><span class="txt">A test ad has spent significantly more than the offer price with negative ROAS</span></div>
+      <div class="row"><span class="pill p-then">Then</span><span class="txt">Turn it off. Do not iterate further on that variation. Build your next test off a working ad instead.</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="pill p-note">Cadence from here</span><span class="txt">Budget increases: daily at 15%. New ad variations: every 2 days at most. This gives the algorithm enough data to show you which ad is actually doing the work.</span></div>
+    </div>
+    <div class="stop-card">
+      <div class="row"><span class="pill p-stop">Stop point</span><span class="txt">If you are at day 4 and no ad has shown a positive ROAS or a CPR close to the offer price across any of your visuals or copy versions, stop. This is a messaging or targeting problem. Create new creative before continuing.</span></div>
+    </div>
+  </div>
+
+  <!-- DAY 5+ -->
+  <div id="p5" class="panel">
+    <div class="ctx"><b>Profitable ads are running.</b> Let the winners work. Scale budgets steadily. Keep iterating slowly — one new variation every 2 days maximum. Budget increases can still happen daily.</div>
+    <div class="card">
+      <div class="row"><span class="pill p-if">If</span><span class="txt">Winning ads are producing sales with positive ROAS or CPR below the offer price</span></div>
+      <div class="row"><span class="pill p-scale">Scale</span><span class="txt">Increase ad set budget 15% daily. Add a new ad variation every 2 days — not every day. Budget increases do not require a waiting period.</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="pill p-if">If</span><span class="txt">A profitable ad's CPR rises above the offer price for 2+ days in a row</span></div>
+      <div class="row"><span class="pill p-then">Then</span><span class="txt">Check ROAS first. If ROAS is still positive (bumps and upsells are converting), leave it on. If ROAS is also negative, turn it off and promote the next best performer to control.</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="pill p-if">If</span><span class="txt">A new iteration spends significantly more than the offer price with negative ROAS</span></div>
+      <div class="row"><span class="pill p-then">Then</span><span class="txt">Turn it off. Build the next test off a working ad, not this one.</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="pill p-warn">ROAS check</span><span class="txt">Low-ticket offers should always have an order bump and upsell. Make sure your pixel tracks the combined purchase value so ROAS reflects actual revenue, not just the front-end offer price. A profitable ROAS can coexist with a CPR above the offer price.</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="pill p-note">Scaling rule</span><span class="txt">Never increase budget more than 15–20% per edit. Larger jumps reset the algorithm's learning — cost per sale rises until it re-stabilizes. Slow, steady increases compound over time without breaking delivery.</span></div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- LEGEND -->
+  <div style="margin-bottom: 1.5rem;">
+    <p class="section-label">Legend</p>
+    <div class="legend">
+      <span class="litem"><span class="pill p-if" style="margin-top:0;">If</span> Condition to check</span>
+      <span class="litem"><span class="pill p-then" style="margin-top:0;">Then</span> Action to take</span>
+      <span class="litem"><span class="pill p-scale" style="margin-top:0;">Scale</span> Increase budget 15%</span>
+      <span class="litem"><span class="pill p-warn" style="margin-top:0;">ROAS</span> Check both metrics</span>
+      <span class="litem"><span class="pill p-note" style="margin-top:0;">Note</span> Important context</span>
+      <span class="litem"><span class="pill p-stop" style="margin-top:0;">Stop</span> Do not go further</span>
+    </div>
+    <div class="glossary">
+      <p class="glossary-title">Terms used in this framework</p>
+      <p>
+        <b>Control ad</b> — your current best-performing ad. It stays live and untouched until a new ad outperforms it over 2–3 days with positive ROAS. Then that new ad becomes the control.<br>
+        <b>H1 / H2 / H3</b> — Headline 1 is your original headline. H2 and H3 are new headline versions you test against it.<br>
+        <b>Copy 1 / Copy 2 / Copy 3</b> — your original ad copy text and new versions of it.<br>
+        <b>CPR</b> — Cost Per Result. This is the cost per sale column in Meta Ads Manager.<br>
+        <b>ROAS</b> — Return on Ad Spend. At 1.0 your ads are breaking even. Above 1.0 you are generating more revenue than you are spending. On low-ticket offers, always check ROAS alongside CPR — order bumps and upsells can make a high CPR still profitable.<br>
+        <b>A+ Creative</b> — Advantage+ Creative. Meta's AI optimizations applied at the ad level. Visual touch-ups and video effects are low-risk. Text improvements and music are not — leave both off.
+      </p>
+    </div>
+  </div>
+
+  <!-- DAILY SPEND FLOOR -->
+  <div>
+    <p class="section-label">Daily spend floor — set budget at or above this (ABO)</p>
+    <div class="spend-grid">
+      <div class="sc"><div class="sl">$17 offer</div><div class="sv">$30/day min</div></div>
+      <div class="sc"><div class="sl">$27 offer</div><div class="sv">$40/day min</div></div>
+      <div class="sc"><div class="sl">$37 offer</div><div class="sv">$50/day min</div></div>
+    </div>
+    <p style="font-size:12px;color:#888;margin-top:10px;line-height:1.7;">Budget equals the offer price plus a buffer so each ad has enough spend to show whether it converts. Use <b style="color:#1a1a1a;">$10 of daily budget per ad running.</b> A $30/day budget supports 3 ads. A $50/day budget supports 5. Once you have a profitable ad, scale the ad set budget by <b style="color:#1a1a1a;">15% per day.</b> Never exceed 20% in a single edit — larger jumps reset the algorithm's learning and cost per sale increases until it re-stabilizes. Always set budget at the ad set level (ABO), not the campaign level.</p>
+    <p class="disc" style="margin-top:8px;">Results depend on offer quality, messaging, and audience match. Nothing here guarantees a specific cost per sale or ROAS. This framework reflects Kwadwo Sampany-Kessie's experience managing Meta ads for online course creators.</p>
+  </div>
+
+  <p class="credit">Low-Ticket Offer Ad Management Framework · The Art of Online Business</p>
+
+</div>
+
+<script>
+  function sw(n) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('p' + n).classList.add('active');
+    document.querySelectorAll('.tab')[n - 1].classList.add('active');
+  }
+</script>
+</body>
+</html>
